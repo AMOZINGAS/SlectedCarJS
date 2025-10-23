@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Marcas y Modelos de Autos</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #f5f5f5;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    select {
+      width: 250px;
+      padding: 8px;
+      font-size: 16px;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      transition: background-color 0.3s;
+    }
+
+    #modelos {
+      background-color: white;
+    }
+  </style>
+</head>
+<body>
+  <h1>Selecciona una marca y su modelo</h1>
+
+  <label for="marcas">Marca:</label><br>
+  <select id="marcas">
+    <option value="">-- Cargando marcas... --</option>
+  </select>
+
+  <br><br>
+
+  <label for="modelos">Modelos:</label><br>
+  <select id="modelos" disabled>
+    <option value="">Selecciona una marca primero</option>
+  </select>
+
+  <script>
+    const marcaSelect = document.getElementById('marcas');
+    const modeloSelect = document.getElementById('modelos');
+
+    // Colores por marca
+    const coloresPorMarca = {
+        Toyota: '#f8d7da',
+        Ford: '#d1ecf1',
+        Nissan: '#d4edda',
+        Honda: '#fff3cd',
+        Chevrolet: '#e2e3e5',
+        BMW: '#A791FE',
+        Audi: '#FF7CFF',
+        Mercedes_Benz: '#5BFFC5',
+        Hyundai: '#FFC531',
+        Kia: '#D0F8D2',
+    };
+
+    // Cargar las marcas al abrir la página
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('http://localhost:8888/marcas');
+        const data = await res.text();
+        const marcas = data.split('\n').filter(m => m.trim() !== '');
+
+        marcaSelect.innerHTML = '<option value="">-- Selecciona una marca --</option>';
+        marcas.forEach(marca => {
+          const option = document.createElement('option');
+          option.value = marca.trim();
+          option.textContent = marca.trim();
+          marcaSelect.appendChild(option);
+        });
+      } catch (error) {
+        console.error('Error cargando marcas:', error);
+        marcaSelect.innerHTML = '<option>Error al cargar marcas</option>';
+      }
+    });
+
+    // Al cambiar la marca, cargar los modelos
+    marcaSelect.addEventListener('change', async () => {
+      const marca = marcaSelect.value;
+      modeloSelect.innerHTML = '';
+      modeloSelect.disabled = true;
+
+      if (!marca) return;
+
+      // Cambiar color del select
+      modeloSelect.style.backgroundColor = coloresPorMarca[marca] || 'white';
+
+      try {
+        const res = await fetch(`http://localhost:8888/modelos/${marca}`);
+        if (!res.ok) throw new Error('No se encontraron modelos');
+        const data = await res.text();
+        const modelos = data.split('\n').filter(m => m.trim() !== '');
+
+        modeloSelect.innerHTML = '<option value="">-- Selecciona un modelo --</option>';
+        modelos.forEach(modelo => {
+          const option = document.createElement('option');
+          option.value = modelo;
+          option.textContent = modelo;
+          modeloSelect.appendChild(option);
+        });
+        modeloSelect.disabled = false;
+      } catch (error) {
+        modeloSelect.innerHTML = '<option>Error al cargar modelos</option>';
+      }
+    });
+  </script>
+</body>
+</html>
